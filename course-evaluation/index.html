@@ -396,7 +396,7 @@
           </div>
           <div class="ce-note">
             <p class="ce-note__item"><strong>Anonymous</strong>We don't ask for your name or email, and we save the date you send it, not the time. Leave identifying details out of your written answers.</p>
-            <p class="ce-note__item"><strong>A few minutes</strong>Four short questions. Answer only the ones you want to.</p>
+            <p class="ce-note__item"><strong>3–5 minutes</strong>Please complete a separate evaluation for each course you took this fall.</p>
             <p class="ce-note__item"><strong>More than one course?</strong>Send one evaluation per course. You can start the next one right after.</p>
           </div>
         </div>
@@ -405,9 +405,9 @@
       <!-- Step 2: the evaluation -->
       <div class="ce-step" id="ceFormStep" hidden>
         <form class="ce-form" id="ceForm" novalidate>
-          <h2 class="ce-h2">Which course are you evaluating?</h2>
+          <h2 class="ce-h2">Your Course Experience</h2>
           <div class="ce-block">
-            <label class="ce-label" for="ceCourse">Course</label>
+            <label class="ce-label" for="ceCourse">1. Which course are you evaluating?</label>
             <div class="ce-select-wrap">
               <select class="ce-select" id="ceCourse" name="course" required aria-describedby="ceFormMsg">
                 <option value="">Choose your course</option>
@@ -663,7 +663,7 @@
     state.courses.forEach(function (c) {
       var o = document.createElement('option');
       o.value = c.id;
-      o.textContent = c.title + (c.open ? (sent.indexOf(c.id) > -1 ? ' (sent)' : '') : ' (closed)');
+      o.textContent = c.title + ' with ' + c.instructor + (c.open ? (sent.indexOf(c.id) > -1 ? ' (sent)' : '') : ' (closed)');
       o.disabled = !c.open;
       courseSel.appendChild(o);
     });
@@ -671,7 +671,16 @@
     updateCourse();
 
     qWrap.innerHTML = '';
-    state.questions.forEach(function (q, i) { qWrap.appendChild(renderQuestion(q, i + 1)); });
+    state.questions.forEach(function (q, i) {
+      if (q.section) qWrap.appendChild(el('h2', 'ce-h2', q.section));
+      if (q.group && (!i || state.questions[i - 1].group !== q.group)) {
+        var head = el('h3', 'ce-q__title');
+        head.appendChild(el('span', 'ce-q__num', q.number + '.'));
+        head.appendChild(el('span', null, q.group));
+        qWrap.appendChild(head);
+      }
+      qWrap.appendChild(renderQuestion(q, q.group ? null : q.number || i + 2));
+    });
     say(formMsg, '');
   }
 
@@ -687,7 +696,7 @@
     var block = el('div', 'ce-block');
     var box = el(isGroup ? 'fieldset' : 'div', 'ce-q');
     var title = el(isGroup ? 'legend' : 'label', 'ce-q__title');
-    title.appendChild(el('span', 'ce-q__num', n + '.'));
+    if (n) title.appendChild(el('span', 'ce-q__num', n + '.'));
     title.appendChild(el('span', null, q.title));
     var fieldId = 'ceQ_' + q.id;
     if (!isGroup) title.setAttribute('for', fieldId);
@@ -695,7 +704,15 @@
     if (q.hint) box.appendChild(el('p', 'ce-q__hint', q.hint));
 
     var body = el('div', 'ce-q__body');
-    if (q.type === 'scale') {
+    if (q.type === 'scale' && q.labels) {
+      var ratings = el('div', 'ce-choices');
+      q.labels.forEach(function (label, index) {
+        var option = pill(q, String(index + 1), index + 1 + ' – ' + label);
+        option.lastChild.textContent = index + 1 + ' – ' + label;
+        ratings.appendChild(option);
+      });
+      body.appendChild(ratings);
+    } else if (q.type === 'scale') {
       var row = el('div', 'ce-scale');
       for (var v = 1; v <= 5; v++) row.appendChild(pill(q, String(v), v === 1 ? v + ' (' + q.low + ')' : v === 5 ? v + ' (' + q.high + ')' : String(v)));
       body.appendChild(row);
@@ -778,6 +795,16 @@
       return;
     }
     var answers = collect();
+    var missing = state.questions.find(function (q) {
+      return q.number && !q.optional && !(q.id in answers);
+    });
+    if (missing) {
+      say(formMsg, 'Please answer question ' + missing.number + '. ' + missing.title, true);
+      var target = form.elements.namedItem(missing.id);
+      if (target && target.length && !target.tagName) target = target[0];
+      if (target) target.focus();
+      return;
+    }
     if (!Object.keys(answers).length) {
       say(formMsg, 'Answer at least one question before sending.', true);
       return;
