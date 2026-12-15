@@ -221,8 +221,29 @@
     .ce-pill:hover span { border-color: rgba(27,58,75,0.38); background: rgba(27,58,75,0.03); }
     .ce-pill input:checked + span { background: var(--teal); border-color: var(--teal); color: var(--white); }
     .ce-pill input:focus-visible + span { outline: 3px solid rgba(200,60,44,0.45); outline-offset: 2px; }
-    .ce-choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-    .ce-choices .ce-pill span { padding: 0.5rem 1.25rem; }
+    .ce-choices { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .4rem; }
+    .ce-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ce-choices .ce-pill { display: flex; align-items: center; flex-direction: column;
+      padding: .65rem .25rem; gap: .4rem; cursor: pointer; border: 1px solid #788b94; border-radius: 8px; }
+    .ce-choices input { position: static; opacity: 1; width: 1.1rem; height: 1.1rem; flex: none; accent-color: var(--teal); }
+    .ce-choices .ce-pill input + span { min-height: 0; padding: 0; border: 0; background: transparent;
+      color: var(--ink); font-size: .96rem; overflow-wrap: anywhere; }
+    .ce-choices .ce-pill:hover, .ce-choices .ce-pill:has(:checked) { background: var(--slate-light); border-color: var(--teal); }
+    .ce-choices .ce-pill:has(:checked) { box-shadow: inset 0 0 0 1px var(--teal); }
+    .ce-choices .ce-pill:has(:focus-visible), .ce-form :is(select,textarea):focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+    .ce-choices input:focus-visible + span { outline: none; }
+    .ce-options .ce-pill { flex-direction: row; padding: .65rem; gap: .65rem; }
+    .ce-options .ce-pill input + span { text-align: left; }
+    .ce-form .ce-aspect { padding: 1.1rem 0; }
+    .ce-aspect .ce-q__title { font: 600 1rem/1.4 var(--text); }
+    .ce-form .ce-q { scroll-margin-top: 7rem; }
+    #ceQuestions .ce-h2 { margin-top: 2rem; }
+    .ce-error { color: var(--red); font-weight: 600; }
+    @media (max-width: 760px) {
+      .ce-choices { grid-template-columns: 1fr; }
+      .ce-choices .ce-pill { flex-direction: row; padding: .65rem .8rem; gap: .75rem; min-height: 44px; }
+      .ce-choices .ce-pill input + span { text-align: left; }
+    }
 
     .ce-textarea, .ce-input {
       width: 100%; padding: 0.85rem 1rem;
@@ -282,7 +303,7 @@
       .ce-pass__row .ce-btn, .ce-actions .ce-btn { width: 100%; }
       .ce-scale { gap: 0.35rem; }
       .ce-choices { gap: 0.4rem; }
-      .ce-choices .ce-pill span { padding: 0.5rem 0.85rem; }
+
     }
   </style>
 </head>
@@ -406,8 +427,9 @@
       <div class="ce-step" id="ceFormStep" hidden>
         <form class="ce-form" id="ceForm" novalidate>
           <h2 class="ce-h2">Your Course Experience</h2>
+          <p>All questions are required unless marked optional.</p>
           <div class="ce-block">
-            <label class="ce-label" for="ceCourse">1. Which course are you evaluating?</label>
+            <label class="ce-q__title" for="ceCourse"><span class="ce-q__num">1.</span>Which course are you evaluating?</label>
             <div class="ce-select-wrap">
               <select class="ce-select" id="ceCourse" name="course" required aria-describedby="ceFormMsg">
                 <option value="">Choose your course</option>
@@ -693,7 +715,7 @@
 
   function renderQuestion(q, n) {
     var isGroup = q.type === 'scale' || q.type === 'choice';
-    var block = el('div', 'ce-block');
+    var block = el('div', q.group ? 'ce-block ce-aspect' : 'ce-block');
     var box = el(isGroup ? 'fieldset' : 'div', 'ce-q');
     var title = el(isGroup ? 'legend' : 'label', 'ce-q__title');
     if (n) title.appendChild(el('span', 'ce-q__num', n + '.'));
@@ -701,7 +723,11 @@
     var fieldId = 'ceQ_' + q.id;
     if (!isGroup) title.setAttribute('for', fieldId);
     box.appendChild(title);
-    if (q.hint) box.appendChild(el('p', 'ce-q__hint', q.hint));
+    if (q.hint) {
+      var hint = el('p', 'ce-q__hint', q.hint);
+      hint.id = fieldId + '_hint';
+      box.appendChild(hint);
+    }
 
     var body = el('div', 'ce-q__body');
     if (q.type === 'scale' && q.labels) {
@@ -722,11 +748,12 @@
       ends.appendChild(el('span', null, q.high));
       body.appendChild(ends);
     } else if (q.type === 'choice') {
-      var list = el('div', 'ce-choices');
+      var list = el('div', q.options.length === 5 ? 'ce-choices' : 'ce-choices ce-options');
       q.options.forEach(function (opt) { list.appendChild(pill(q, opt, opt)); });
       body.appendChild(list);
     } else {
       var f = el(q.type === 'long' ? 'textarea' : 'input', q.type === 'long' ? 'ce-textarea' : 'ce-input');
+      if (q.hint) f.setAttribute('aria-describedby', hint.id);
       f.id = fieldId; f.name = q.id;
       if (q.type !== 'long') f.type = 'text';
       f.maxLength = 5000;
@@ -741,6 +768,7 @@
     var lab = el('label', 'ce-pill');
     var input = el('input');
     input.type = 'radio'; input.name = q.id; input.value = value;
+    input.required = !!q.number && !q.optional;
     if (ariaLabel !== value) input.setAttribute('aria-label', ariaLabel);
     lab.appendChild(input);
     lab.appendChild(el('span', null, value));
@@ -758,7 +786,7 @@
     if (!c) { info.hidden = true; return; }
     var photo = $('ceCoursePhoto');
     if (PHOTOS[c.instructor]) { photo.src = PHOTOS[c.instructor]; photo.hidden = false; } else { photo.hidden = true; }
-    $('ceCourseInstructor').textContent = 'Taught by ' + c.instructor;
+    $('ceCourseInstructor').textContent = c.title + ' with ' + c.instructor;
     var meta = c.term + ' · ' + fmt(c.firstClass) + ' to ' + fmt(c.lastClass, true);
     if (c.closesOn) meta += ' · Open until ' + fmt(c.closesOn);
     if (sent.indexOf(c.id) > -1) meta += " · You've already sent one for this course";
@@ -802,7 +830,24 @@
       say(formMsg, 'Please answer question ' + missing.number + '. ' + missing.title, true);
       var target = form.elements.namedItem(missing.id);
       if (target && target.length && !target.tagName) target = target[0];
-      if (target) target.focus();
+      if (target) {
+        var group = target.closest('.ce-q');
+        if (group && !group.querySelector('.ce-error')) {
+          var error = el('p', 'ce-error', target.type === 'radio' ? 'Choose one answer to continue.' : 'Enter an answer to continue.');
+          error.id = missing.id + '_error';
+          group.insertBefore(error, group.querySelector('.ce-q__body'));
+          var hintId = target.getAttribute('aria-describedby');
+          target.setAttribute('aria-describedby', (hintId ? hintId + ' ' : '') + error.id);
+          group.addEventListener('input', function () {
+            error.remove();
+            if (hintId) target.setAttribute('aria-describedby', hintId);
+            else target.removeAttribute('aria-describedby');
+            say(formMsg, '');
+          }, { once: true });
+        }
+        target.focus({ preventScroll: true });
+        if (group) group.scrollIntoView({ block: 'start' });
+      }
       return;
     }
     if (!Object.keys(answers).length) {
@@ -823,7 +868,7 @@
           $('ceThanksBody').textContent = 'Your evaluation of ' + c.title + ' has been sent. If you took another course this term, you can evaluate it too.';
           show(thanksStep);
           thanksStep.focus({ preventScroll: true });
-          thanksStep.scrollIntoView({ block: 'start', behavior: 'smooth' });
+          thanksStep.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
           return;
         }
         if (res.error === 'passcode') {
@@ -852,7 +897,7 @@
   $('ceAnother').addEventListener('click', function () {
     buildForm();
     show(formStep);
-    formStep.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    formStep.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     courseSel.focus({ preventScroll: true });
   });
 })();
