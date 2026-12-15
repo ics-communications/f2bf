@@ -105,6 +105,17 @@
       border: 1.5px solid rgba(27,58,75,0.22); border-radius: 8px;
       transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
+    .ce-pass__input { padding-right: 4.75rem; }
+    .ce-pass__input[type="password"] { letter-spacing: 0.18em; }
+    .ce-pass__show {
+      position: absolute; right: 0.4rem; top: 50%; transform: translateY(-50%);
+      height: 2.4rem; padding: 0 0.85rem;
+      font-family: var(--text); font-size: 0.85rem; font-weight: 600; color: var(--teal);
+      background: transparent; border: none; border-radius: 6px; cursor: pointer;
+      transition: background-color 0.18s ease;
+    }
+    .ce-pass__show:hover { background: rgba(27,58,75,0.06); }
+    .ce-pass__show:focus-visible { outline: 3px solid rgba(200,60,44,0.45); outline-offset: 1px; }
     .ce-pass__input::placeholder { color: #5E7380; letter-spacing: 0.02em; text-transform: none; font-weight: 400; }
     .ce-pass__input:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(27,58,75,0.14); }
     .ce-pass__input[aria-invalid="true"] { border-color: var(--red); box-shadow: 0 0 0 3px rgba(200,60,44,0.12); }
@@ -371,9 +382,10 @@
               <div class="ce-pass__row">
                 <div class="ce-pass__field">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
-                  <input class="ce-pass__input" id="cePass" name="passcode" type="text"
-                         autocomplete="off" autocapitalize="characters" spellcheck="false"
+                  <input class="ce-pass__input" id="cePass" name="passcode" type="password"
+                         autocomplete="current-password" spellcheck="false"
                          placeholder="From your email" aria-describedby="cePassMsg" required>
+                  <button class="ce-pass__show" id="cePassShow" type="button" aria-controls="cePass" aria-pressed="false">Show</button>
                 </div>
                 <button class="ce-btn ce-btn--red" id="cePassBtn" type="submit">
                   <span class="ce-btn__spin" aria-hidden="true"></span><span class="ce-btn__label">Continue</span>
@@ -383,7 +395,7 @@
             </form>
           </div>
           <div class="ce-note">
-            <p class="ce-note__item"><strong>Anonymous</strong>We don't ask for your name or email, and nothing you send identifies you to your instructor.</p>
+            <p class="ce-note__item"><strong>Anonymous</strong>We don't ask for your name or email, and we save the date you send it, not the time. Leave identifying details out of your written answers.</p>
             <p class="ce-note__item"><strong>A few minutes</strong>Four short questions. Answer only the ones you want to.</p>
             <p class="ce-note__item"><strong>More than one course?</strong>Send one evaluation per course. You can start the next one right after.</p>
           </div>
@@ -609,14 +621,15 @@
     }
     busy(passBtn, true, 'Checking');
     say(passMsg, '');
-    fetch(ENDPOINT + '?action=unlock&code=' + encodeURIComponent(code))
+    fetch(ENDPOINT, { method: 'POST', body: JSON.stringify({ action: 'unlock', code: code }) })
       .then(function (r) { return r.json(); })
       .then(function (res) {
         busy(passBtn, false, 'Continue');
         if (!res.ok) {
           passInput.setAttribute('aria-invalid', 'true');
           say(passMsg, "That passcode doesn't match. Check the email and try again.", true);
-          passInput.select();
+          passInput.value = '';
+          passInput.focus();
           return;
         }
         passInput.removeAttribute('aria-invalid');
@@ -631,6 +644,13 @@
         busy(passBtn, false, 'Continue');
         say(passMsg, "We couldn't reach the form. Check your connection and try again; if it keeps happening, email info@icscanada.edu.", true);
       });
+  });
+  $('cePassShow').addEventListener('click', function () {
+    var showing = passInput.type === 'text';
+    passInput.type = showing ? 'password' : 'text';
+    this.textContent = showing ? 'Show' : 'Hide';
+    this.setAttribute('aria-pressed', String(!showing));
+    passInput.focus();
   });
   passInput.addEventListener('input', function () {
     passInput.removeAttribute('aria-invalid');
@@ -766,7 +786,7 @@
     say(formMsg, '');
     fetch(ENDPOINT, {
       method: 'POST',
-      body: JSON.stringify({ code: state.code, course: c.id, answers: answers })
+      body: JSON.stringify({ action: 'submit', code: state.code, course: c.id, answers: answers })
     })
       .then(function (r) { return r.json(); })
       .then(function (res) {
@@ -780,6 +800,8 @@
           return;
         }
         if (res.error === 'passcode') {
+          state.code = '';
+          passInput.value = '';
           show(lockStep);
           say(passMsg, 'The passcode has changed. Enter the one from your most recent email.', true);
           passInput.focus();
@@ -787,6 +809,8 @@
           say(formMsg, 'This course has stopped taking evaluations.', true);
         } else if (res.error === 'empty') {
           say(formMsg, 'Answer at least one question before sending.', true);
+        } else if (res.error === 'server') {
+          say(formMsg, "We couldn't save your evaluation just now. Wait a minute and send it again; your answers are still here.", true);
         } else {
           say(formMsg, 'Something went wrong. Reload the page and try again.', true);
         }
