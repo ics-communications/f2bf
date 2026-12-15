@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="/assets/img/ICS_New_Favicon.png">
+  <link rel="apple-touch-icon" href="/assets/img/ICS_New_Favicon.png">
+  <title>Course Evaluation | Free to be Faithful</title>
+  <meta name="description" content="Tell us how your Free to be Faithful course went. Anonymous; you'll need the passcode from your email.">
+  <meta name="robots" content="noindex,nofollow">
+  <meta property="og:title" content="Course Evaluation | Free to be Faithful">
+  <meta property="og:description" content="Tell us how your Free to be Faithful course went. You'll need the passcode from your email.">
+  <meta property="og:url" content="https://f2bf.icscanada.edu/course-evaluation">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Free to be Faithful">
+  <meta property="og:image" content="https://f2bf.icscanada.edu/assets/img/library-shelves.jpg">
+
+  <link rel="stylesheet" href="/assets/css/global.css">
+  <link rel="stylesheet" href="/assets/css/nav.css">
+  <link rel="stylesheet" href="/assets/css/footer.css">
+
+  <style>
+    /* ════════════════════════════════════════════ */
+    /* COURSE EVALUATION                            */
+    /* Unlisted (not in the nav). Server code:      */
+    /* _scripts/course-evaluation (git-ignored).    */
+    /* ════════════════════════════════════════════ */
+
+    .ce { font-family: var(--text); color: var(--ink); -webkit-font-smoothing: antialiased; }
+    .ce *, .ce *::before, .ce *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    .ce ::selection { background: rgba(200,60,44,0.18); color: var(--teal-deep); }
+
+    /* ── Hero ── */
+    .ce-hero {
+      position: relative; overflow: hidden;
+      background: var(--teal-deep);
+      padding: 7rem 2.5rem 4.5rem;
+    }
+    .ce-hero__bg { position: absolute; inset: 0; z-index: 0; }
+    .ce-hero__bg img {
+      width: 100%; height: 100%; object-fit: cover; object-position: center 55%;
+      opacity: 0.3; filter: saturate(0.2) brightness(0.55);
+    }
+    .ce-hero__bg::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(175deg, rgba(15,38,49,0.1) 10%, rgba(15,38,49,0.55) 60%, rgba(15,38,49,0.85) 100%);
+    }
+    .ce-hero__inner {
+      position: relative; z-index: 1;
+      max-width: 760px; margin: 0 auto;
+    }
+    .ce-hero__title {
+      font-family: var(--display); font-weight: 900;
+      font-size: 3.4rem; line-height: 1.04; letter-spacing: -0.02em;
+      color: var(--cream); text-wrap: balance;
+    }
+    .ce-hero__title em { font-style: italic; font-weight: 400; color: var(--slate-light); }
+    .ce-hero__rule { margin: 1.4rem 0 1.25rem; }
+    .ce-hero__sub {
+      font-family: var(--display); font-style: italic;
+      font-size: 1.2rem; line-height: 1.55;
+      color: rgba(214,221,226,0.82); max-width: 34em;
+    }
+
+    /* ── Card ── */
+    .ce-wrap { background: var(--cream-lt); padding: 4rem 1.5rem 6.5rem; }
+    .ce-card {
+      max-width: 760px; margin: 0 auto;
+      background: var(--white);
+      border: 1px solid rgba(27,58,75,0.08);
+      border-radius: 12px;
+      box-shadow: 0 6px 24px rgba(15,38,49,0.06);
+    }
+    .ce-step { padding: 2.75rem 3rem 3rem; }
+    .ce-step[hidden] { display: none; }
+    .ce-h2 {
+      font-family: var(--display); font-weight: 700;
+      font-size: 1.6rem; line-height: 1.2; color: var(--teal);
+      margin-bottom: 0.6rem; text-wrap: balance;
+    }
+    .ce-lead { font-size: 1.04rem; line-height: 1.7; color: var(--body); max-width: 62ch; }
+
+    /* ── Passcode step ── */
+    .ce-lock { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+    .ce-pass { margin-top: 1.75rem; }
+    .ce-label {
+      display: block; font-weight: 600; font-size: 0.95rem;
+      color: var(--teal); margin-bottom: 0.5rem;
+    }
+    .ce-pass__row { display: flex; gap: 0.75rem; align-items: stretch; flex-wrap: wrap; }
+    .ce-pass__field { position: relative; flex: 1 1 260px; }
+    .ce-pass__field svg {
+      position: absolute; left: 1rem; top: 50%; transform: translateY(-50%);
+      width: 18px; height: 18px; stroke: var(--muted); fill: none;
+      stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+      pointer-events: none;
+    }
+    .ce-pass__input {
+      width: 100%; height: 3.25rem;
+      padding: 0 1rem 0 2.75rem;
+      font-family: var(--text); font-size: 1.15rem; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--teal-deep); caret-color: var(--red);
+      background: var(--white);
+      border: 1.5px solid rgba(27,58,75,0.22); border-radius: 8px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .ce-pass__input::placeholder { color: #5E7380; letter-spacing: 0.02em; text-transform: none; font-weight: 400; }
+    .ce-pass__input:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(27,58,75,0.14); }
+    .ce-pass__input[aria-invalid="true"] { border-color: var(--red); box-shadow: 0 0 0 3px rgba(200,60,44,0.12); }
+
+    .ce-note {
+      border-top: 1px solid rgba(27,58,75,0.08);
+      padding-top: 1.75rem;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
+    }
+    .ce-note__item { font-size: 0.93rem; line-height: 1.55; color: var(--body); }
+    .ce-note__item strong { display: block; color: var(--teal); font-weight: 600; margin-bottom: 0.2rem; }
+
+    /* ── Buttons (site pill, form scale) ── */
+    .ce-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.55em;
+      min-height: 3.25rem; padding: 0 2.1em;
+      font-family: var(--text); font-size: 0.95rem; font-weight: 700;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      border: none; border-radius: 100px; cursor: pointer; text-decoration: none;
+      transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .ce-btn--red { background: var(--red); color: var(--white); }
+    .ce-btn--red:hover:not(:disabled) { background: var(--red-hover); transform: translateY(-2px); box-shadow: 0 10px 24px rgba(200,60,44,0.24); }
+    .ce-btn--teal { background: var(--teal); color: var(--white); }
+    .ce-btn--teal:hover { background: var(--teal-mid); transform: translateY(-2px); box-shadow: 0 10px 24px rgba(27,58,75,0.22); }
+    .ce-btn:active:not(:disabled) { transform: translateY(0); box-shadow: none; }
+    .ce-btn:disabled { opacity: 0.62; cursor: progress; }
+    .ce-btn:focus-visible, .ce-link:focus-visible { outline: 3px solid rgba(200,60,44,0.45); outline-offset: 3px; }
+    .ce-btn__spin {
+      width: 1em; height: 1em; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.35); border-top-color: var(--white);
+      animation: ceSpin 0.8s linear infinite; display: none;
+    }
+    .ce-btn.is-busy .ce-btn__spin { display: inline-block; }
+    @keyframes ceSpin { to { transform: rotate(360deg); } }
+
+    .ce-msg { font-size: 0.95rem; line-height: 1.5; margin-top: 0.75rem; min-height: 1.5em; color: var(--body); }
+    .ce-msg.is-error { color: #A8301F; font-weight: 600; }
+
+    /* ── Form step ── */
+    .ce-form { display: block; }
+    .ce-block { padding: 2rem 0; border-top: 1px solid rgba(27,58,75,0.08); }
+    .ce-block:first-of-type { border-top: none; padding-top: 1.5rem; }
+
+    .ce-select-wrap { position: relative; max-width: 520px; }
+    .ce-select {
+      appearance: none; -webkit-appearance: none;
+      width: 100%; height: 3.25rem; padding: 0 3rem 0 1rem;
+      font-family: var(--text); font-size: 1.05rem; font-weight: 600; color: var(--teal-deep);
+      background: var(--white);
+      border: 1.5px solid rgba(27,58,75,0.22); border-radius: 8px; cursor: pointer;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .ce-select:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(27,58,75,0.14); }
+    .ce-select[aria-invalid="true"] { border-color: var(--red); }
+    .ce-select-wrap svg {
+      position: absolute; right: 1rem; top: 50%; transform: translateY(-50%);
+      width: 16px; height: 16px; stroke: var(--teal); fill: none; stroke-width: 2;
+      stroke-linecap: round; stroke-linejoin: round; pointer-events: none;
+    }
+
+    .ce-course {
+      margin-top: 1rem; display: flex; align-items: center; gap: 1rem;
+      min-height: 3.25rem;
+    }
+    .ce-course[hidden] { display: none; }
+    .ce-course__photo {
+      width: 52px; height: 52px; border-radius: 50%; object-fit: cover;
+      flex-shrink: 0; background: var(--slate-light);
+      box-shadow: 0 2px 8px rgba(15,38,49,0.12);
+    }
+    .ce-course__name { font-weight: 600; color: var(--teal); font-size: 1.02rem; line-height: 1.35; }
+    .ce-course__meta { font-size: 0.92rem; color: #5E7380; line-height: 1.45; }
+
+    .ce-q__title {
+      font-family: var(--display); font-weight: 700;
+      font-size: 1.15rem; line-height: 1.4; color: var(--ink);
+      display: flex; gap: 0.6rem; margin-bottom: 0.3rem;
+    }
+    .ce-q__num { color: var(--red); font-variant-numeric: tabular-nums; }
+    .ce-q__hint { font-size: 0.92rem; color: #5E7380; margin-bottom: 0.25rem; }
+    .ce-q__body { margin-top: 0.9rem; }
+    fieldset.ce-q { border: none; min-width: 0; }
+    fieldset.ce-q legend { padding: 0; width: 100%; }
+
+    /* scale 1–5 */
+    .ce-scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.5rem; max-width: 520px; }
+    .ce-scale__ends {
+      display: flex; justify-content: space-between; max-width: 520px;
+      margin-top: 0.5rem; font-size: 0.85rem; color: #5E7380;
+    }
+    .ce-pill { position: relative; }
+    .ce-pill input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+    .ce-pill span {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 3rem; padding: 0.5rem 0.9rem;
+      border: 1.5px solid rgba(27,58,75,0.16); border-radius: 8px;
+      font-weight: 600; font-size: 1rem; color: var(--body);
+      font-variant-numeric: tabular-nums; text-align: center; line-height: 1.3;
+      background: var(--white);
+      transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+    }
+    .ce-pill:hover span { border-color: rgba(27,58,75,0.38); background: rgba(27,58,75,0.03); }
+    .ce-pill input:checked + span { background: var(--teal); border-color: var(--teal); color: var(--white); }
+    .ce-pill input:focus-visible + span { outline: 3px solid rgba(200,60,44,0.45); outline-offset: 2px; }
+    .ce-choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .ce-choices .ce-pill span { padding: 0.5rem 1.25rem; }
+
+    .ce-textarea, .ce-input {
+      width: 100%; padding: 0.85rem 1rem;
+      font-family: var(--text); font-size: 1.02rem; line-height: 1.6; color: var(--ink);
+      caret-color: var(--red);
+      background: var(--white);
+      border: 1.5px solid rgba(27,58,75,0.16); border-radius: 8px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .ce-textarea { min-height: 128px; resize: vertical; }
+    .ce-textarea:focus, .ce-input:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(27,58,75,0.14); }
+
+    .ce-actions {
+      border-top: 1px solid rgba(27,58,75,0.08);
+      padding-top: 2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem;
+    }
+    .ce-actions .ce-msg { margin-top: 0; flex: 1 1 240px; }
+
+    /* ── Thank-you step ── */
+    .ce-thanks { text-align: center; padding: 4rem 3rem 4.25rem; }
+    .ce-thanks__mark {
+      width: 64px; height: 64px; margin: 0 auto 1.5rem;
+      border-radius: 50%; background: rgba(200,60,44,0.1);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ce-thanks__mark svg { width: 30px; height: 30px; stroke: var(--red); fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .ce-thanks .ce-h2 { font-size: 2.2rem; }
+    .ce-thanks .ce-lead { margin: 0 auto 2.25rem; }
+    .ce-thanks__actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem 1.75rem; }
+    .ce-link {
+      color: var(--teal); font-weight: 600; font-size: 0.98rem;
+      text-decoration: underline; text-decoration-color: rgba(27,58,75,0.3);
+      text-underline-offset: 0.25em; text-decoration-thickness: 1.5px;
+      transition: text-decoration-color 0.18s ease;
+    }
+    .ce-link:hover { text-decoration-color: var(--red); }
+
+    /* The one moment: the form opens out of the lock screen. */
+    .ce-step.is-entering { animation: ceOpen 0.42s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    @keyframes ceOpen {
+      from { opacity: 0; transform: translateY(10px); clip-path: inset(0 0 22% 0 round 12px); filter: blur(3px); }
+      to   { opacity: 1; transform: none; clip-path: inset(0 0 0 0 round 12px); filter: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ce-step.is-entering { animation: none; }
+      .ce-btn, .ce-pill span, .ce-select, .ce-textarea, .ce-pass__input { transition: none; }
+    }
+
+    @media (max-width: 720px) {
+      .ce-hero { padding: 5rem 1.5rem 3.25rem; }
+      .ce-hero__title { font-size: 2.5rem; }
+      .ce-hero__sub { font-size: 1.08rem; }
+      .ce-wrap { padding: 2rem 0.75rem 4.5rem; }
+      .ce-step { padding: 2rem 1.4rem 2.25rem; }
+      .ce-thanks { padding: 3rem 1.4rem; }
+      .ce-note { grid-template-columns: 1fr; gap: 1rem; }
+      .ce-pass__row .ce-btn, .ce-actions .ce-btn { width: 100%; }
+      .ce-scale { gap: 0.35rem; }
+      .ce-choices { gap: 0.4rem; }
+      .ce-choices .ce-pill span { padding: 0.5rem 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="f2bf-header">
+  <div class="f2bf-header__inner">
+    <a class="f2bf-header__logo-link" href="/">
+      <img
+        alt="Institute for Christian Studies"
+        class="f2bf-header__logo-img"
+        src="/assets/img/ics-logo-red-white-text.png"
+      />
+    </a>
+
+    <nav aria-label="Main navigation">
+      <ul class="f2bf-nav">
+        <li class="f2bf-nav__item">
+          <a class="f2bf-nav__link" href="/">Free to be Faithful</a>
+        </li>
+        <li class="f2bf-nav__item">
+          <a class="f2bf-nav__link" href="/f2bf-program">Program</a>
+        </li>
+        <li class="f2bf-nav__item">
+          <a class="f2bf-nav__link" href="/f2bf-resource">Resources</a>
+        </li>
+        <li class="f2bf-nav__item">
+          <button aria-expanded="false" aria-haspopup="true" class="f2bf-nav__link">
+            Community<span class="f2bf-nav__caret"></span>
+          </button>
+          <div class="f2bf-dropdown">
+            <a class="f2bf-dropdown__link" href="/f2bf-community">Community</a>
+            <a class="f2bf-dropdown__link" href="/churches">For Churches</a>
+            <a class="f2bf-dropdown__link" href="/events">All Events</a>
+          </div>
+        </li>
+        <li class="f2bf-nav__item">
+          <a class="f2bf-nav__link" href="/f2bf-courses">Courses</a>
+        </li>
+      </ul>
+    </nav>
+
+    <button
+      aria-label="Open menu"
+      class="f2bf-burger"
+      id="f2bf-burger-btn"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</header>
+
+<div class="f2bf-mobile-menu" id="f2bfMobileMenu">
+  <button
+    aria-label="Close menu"
+    class="f2bf-mobile-menu__close"
+    id="f2bf-mobile-close-btn"
+  >&times;</button>
+
+  <a class="f2bf-mobile-menu__link" href="/">Free to be Faithful</a>
+  <a class="f2bf-mobile-menu__link" href="/f2bf-program">Program</a>
+  <a class="f2bf-mobile-menu__link" href="/f2bf-resource">Resources</a>
+  <div>
+    <span class="f2bf-mobile-menu__link">Community</span>
+    <div class="f2bf-mobile-menu__sub">
+      <a href="/f2bf-community">Community</a>
+      <a href="/churches">For Churches</a>
+      <a href="/events">All Events</a>
+    </div>
+  </div>
+  <a class="f2bf-mobile-menu__link" href="/f2bf-courses">Courses</a>
+</div>
+
+<main class="ce">
+  <section class="ce-hero">
+    <div class="ce-hero__bg"><img src="/assets/img/library-shelves.jpg" alt=""></div>
+    <div class="ce-hero__inner">
+      <h1 class="ce-hero__title">Course <em>Evaluation</em></h1>
+      <hr class="f2bf-rule ce-hero__rule">
+      <p class="ce-hero__sub">Tell us how your Free to be Faithful course went. Your answers shape how we run the courses that come next.</p>
+    </div>
+  </section>
+
+  <section class="ce-wrap">
+    <div class="ce-card">
+
+      <!-- Step 1: passcode -->
+      <div class="ce-step" id="ceLock">
+        <div class="ce-lock">
+          <div>
+            <h2 class="ce-h2">Enter your passcode</h2>
+            <p class="ce-lead">You'll find it in the email that brought you here.</p>
+            <form class="ce-pass" id="cePassForm" novalidate>
+              <label class="ce-label" for="cePass">Passcode</label>
+              <div class="ce-pass__row">
+                <div class="ce-pass__field">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+                  <input class="ce-pass__input" id="cePass" name="passcode" type="text"
+                         autocomplete="off" autocapitalize="characters" spellcheck="false"
+                         placeholder="From your email" aria-describedby="cePassMsg" required>
+                </div>
+                <button class="ce-btn ce-btn--red" id="cePassBtn" type="submit">
+                  <span class="ce-btn__spin" aria-hidden="true"></span><span class="ce-btn__label">Continue</span>
+                </button>
+              </div>
+              <p class="ce-msg" id="cePassMsg" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+          <div class="ce-note">
+            <p class="ce-note__item"><strong>Anonymous</strong>We don't ask for your name or email, and nothing you send identifies you to your instructor.</p>
+            <p class="ce-note__item"><strong>A few minutes</strong>Four short questions. Answer only the ones you want to.</p>
+            <p class="ce-note__item"><strong>More than one course?</strong>Send one evaluation per course. You can start the next one right after.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: the evaluation -->
+      <div class="ce-step" id="ceFormStep" hidden>
+        <form class="ce-form" id="ceForm" novalidate>
+          <h2 class="ce-h2">Which course are you evaluating?</h2>
+          <div class="ce-block">
+            <label class="ce-label" for="ceCourse">Course</label>
+            <div class="ce-select-wrap">
+              <select class="ce-select" id="ceCourse" name="course" required aria-describedby="ceFormMsg">
+                <option value="">Choose your course</option>
+              </select>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+            <div class="ce-course" id="ceCourseInfo" hidden aria-live="polite">
+              <img class="ce-course__photo" id="ceCoursePhoto" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" width="52" height="52">
+              <div>
+                <p class="ce-course__name" id="ceCourseInstructor"></p>
+                <p class="ce-course__meta" id="ceCourseMeta"></p>
+              </div>
+            </div>
+          </div>
+          <div id="ceQuestions"></div>
+          <div class="ce-actions">
+            <button class="ce-btn ce-btn--red" id="ceSubmit" type="submit">
+              <span class="ce-btn__spin" aria-hidden="true"></span><span class="ce-btn__label">Send evaluation</span>
+            </button>
+            <p class="ce-msg" id="ceFormMsg" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </div>
+
+      <!-- Step 3: thank you -->
+      <div class="ce-step ce-thanks" id="ceThanks" hidden tabindex="-1">
+        <div class="ce-thanks__mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h2 class="ce-h2">Thank you</h2>
+        <p class="ce-lead" id="ceThanksBody">Your evaluation has been sent.</p>
+        <div class="ce-thanks__actions">
+          <button class="ce-btn ce-btn--teal" id="ceAnother" type="button">Evaluate another course</button>
+          <a class="ce-link" href="/f2bf-courses">See upcoming courses</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<footer class="f2bf-footer" role="contentinfo">
+
+  <!-- DECORATIVE WAVE -->
+  <div class="f2bf-footer__wave" aria-hidden="true">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 160" preserveAspectRatio="none">
+      <path d="M0 160 L0 90 Q360 38 720 72 Q1080 106 1440 55 L1440 160 Z" fill="#0F2631"/>
+      <path d="M0 88 Q360 36 720 70 Q1080 104 1440 53" fill="none" stroke="#C83C2C" stroke-width="6"/>
+      <path d="M0 80 Q360 28 720 62 Q1080 96 1440 45" fill="none" stroke="#C83C2C" stroke-width="2.5" opacity="0.5"/>
+      <path d="M0 96 Q360 44 720 78 Q1080 112 1440 61" fill="none" stroke="#0F2631" stroke-width="2"/>
+    </svg>
+  </div>
+
+  <!-- FOOTER BODY -->
+  <div class="f2bf-footer__body">
+    <div class="f2bf-footer__inner">
+
+      <!-- COL 1 — Brand + Socials -->
+      <div class="f2bf-footer-brand">
+        <a href="https://www.icscanada.edu" class="f2bf-footer-brand__logo">
+          <img
+            class="f2bf-footer-brand__logo-img"
+            src="/assets/img/ics-logo-red-white-text-squarespace.webp"
+            alt="Institute for Christian Studies"
+            loading="lazy"
+          />
+        </a>
+
+        <div class="f2bf-footer-social">
+          <a href="https://www.facebook.com/instituteforchristianstudies" class="f2bf-footer-social__link" aria-label="Facebook" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          </a>
+          <a href="https://www.instagram.com/instituteforchristianstudies/" class="f2bf-footer-social__link" aria-label="Instagram" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </a>
+          <a href="https://www.linkedin.com/school/icscanada" class="f2bf-footer-social__link" aria-label="LinkedIn" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+          </a>
+          <a href="https://www.youtube.com/user/ChristianStudies" class="f2bf-footer-social__link" aria-label="YouTube" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19.1c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.43z"/><polygon fill="#0F2631" points="9.75 15.02 15.5 11.75 9.75 8.48"/></svg>
+          </a>
+          <a href="https://instituteforchristianstudies.substack.com" class="f2bf-footer-social__link" aria-label="Substack" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- COL 2 — Free to be Faithful -->
+      <nav class="f2bf-footer-nav" aria-label="Free to be Faithful navigation">
+        <p class="f2bf-footer-nav__heading">Free to be Faithful</p>
+        <ul class="f2bf-footer-nav__list">
+          <li><a href="/f2bf-program">Program</a></li>
+          <li><a href="/f2bf-courses">Courses</a></li>
+          <li><a href="/f2bf-resource">Resources</a></li>
+          <li><a href="/f2bf-community">Community</a></li>
+          <li><a href="/churches">For Churches</a></li>
+          <li><a href="/events">Events</a></li>
+        </ul>
+      </nav>
+
+      <!-- COL 3 — Connect -->
+      <nav class="f2bf-footer-nav" aria-label="Connect navigation">
+        <p class="f2bf-footer-nav__heading">Connect</p>
+        <ul class="f2bf-footer-nav__list">
+          <li><a href="https://instituteforchristianstudies.substack.com" target="_blank" rel="noopener">Substack</a></li>
+          <li><a href="https://www.icscanada.edu" target="_blank" rel="noopener">ICS Main Site</a></li>
+          <li><a href="https://www.icscanada.edu/academics" target="_blank" rel="noopener">ICS Programs</a></li>
+          <li><a href="https://library.icscanada.edu/" target="_blank" rel="noopener">ICS Library</a></li>
+        </ul>
+      </nav>
+
+      <!-- COL 4 — Contact + Legal -->
+      <div class="f2bf-footer-contact">
+        <p class="f2bf-footer-contact__heading">Contact</p>
+        <p>59 St. George Street</p>
+        <p>Toronto, Ontario M5S 2E6</p>
+        <div class="f2bf-footer-contact__group">
+          <p><a href="tel:+14169792331">1-416-979-2331</a></p>
+          <p><a href="tel:+18883265347">1-888-326-5347</a> (toll-free)</p>
+          <p><a href="mailto:info@icscanada.edu"><span>info@icscanada.edu</span></a></p>
+        </div>
+
+        <div class="f2bf-footer-legal">
+          <p class="f2bf-footer-legal__copyright">
+            &copy; 2026 Institute for Christian Studies.<br>
+            All rights reserved.
+          </p>
+          <div class="f2bf-footer-legal__links">
+            <a href="https://www.icscanada.edu/about/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>
+            <a href="https://www.icscanada.edu/about/accessibility-policy" target="_blank" rel="noopener">Accessibility Policy</a>
+          </div>
+          <a href="https://icscanada.edu/donate" class="f2bf-footer-legal__cta" target="_blank" rel="noopener">&#9829; Support ICS</a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom bar -->
+    <div class="f2bf-footer__bottom">
+      <p>Free to be Faithful is a lifelong learning initiative of the <a href="https://www.icscanada.edu" target="_blank" rel="noopener">Institute for Christian Studies</a>, a graduate school in the <a href="https://en.wikipedia.org/wiki/Neo-Calvinism" target="_blank" rel="noopener">Reformational tradition</a> affiliated with the <a href="https://www.utoronto.ca/" target="_blank" rel="noopener">University of Toronto</a>.</p>
+    </div>
+
+  </div>
+
+</footer>
+
+<script src="/assets/js/nav.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* Apps Script web app: _scripts/course-evaluation (git-ignored).
+     It checks the passcode and close dates; this page only asks. */
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbzZzA-nf2QmwQ0nvITeqB0syhNfPH5OADHmlyzqdyopCns3q5patZ7ulWoJb-e3NsTJrA/exec';
+
+  /* Instructor photos, by name as the server sends it. */
+  var PHOTOS = {
+    'Jim Olthuis': '/assets/img/JimOlthuis.jpg',
+    'Bruce Berglund': '/assets/img/BruceBerglund.jpg',
+    'Angela Reitsma Bick': '/assets/img/reitsma-bick-headshot.jpg',
+    'Ron Kuipers': '/assets/img/kuipers-headshot.jpg'
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var lockStep = $('ceLock'), formStep = $('ceFormStep'), thanksStep = $('ceThanks');
+  var passForm = $('cePassForm'), passInput = $('cePass'), passBtn = $('cePassBtn'), passMsg = $('cePassMsg');
+  var form = $('ceForm'), courseSel = $('ceCourse'), qWrap = $('ceQuestions');
+  var submitBtn = $('ceSubmit'), formMsg = $('ceFormMsg');
+
+  var state = { code: '', courses: [], questions: [] };
+  var SENT_KEY = 'ceSent';
+  var sent = readSent();
+
+  function readSent() {
+    try { return JSON.parse(sessionStorage.getItem(SENT_KEY)) || []; } catch (e) { return []; }
+  }
+  function markSent(id) {
+    if (sent.indexOf(id) === -1) sent.push(id);
+    try { sessionStorage.setItem(SENT_KEY, JSON.stringify(sent)); } catch (e) {}
+  }
+
+  function busy(btn, on, label) {
+    btn.disabled = on;
+    btn.classList.toggle('is-busy', on);
+    if (label) btn.querySelector('.ce-btn__label').textContent = label;
+  }
+  function say(el, text, isError) {
+    el.textContent = text || '';
+    el.classList.toggle('is-error', !!isError);
+  }
+  function show(step) {
+    [lockStep, formStep, thanksStep].forEach(function (s) { s.hidden = s !== step; s.classList.remove('is-entering'); });
+    void step.offsetWidth;
+    step.classList.add('is-entering');
+  }
+
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'];
+  function fmt(iso, withYear) {
+    if (!iso) return '';
+    var p = iso.split('-');
+    return MONTHS[+p[1] - 1] + ' ' + (+p[2]) + (withYear ? ', ' + p[0] : '');
+  }
+
+  /* ── Step 1: unlock ── */
+  passForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var code = passInput.value.trim();
+    if (!code) {
+      passInput.setAttribute('aria-invalid', 'true');
+      say(passMsg, 'Enter the passcode from your email.', true);
+      passInput.focus();
+      return;
+    }
+    busy(passBtn, true, 'Checking');
+    say(passMsg, '');
+    fetch(ENDPOINT + '?action=unlock&code=' + encodeURIComponent(code))
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        busy(passBtn, false, 'Continue');
+        if (!res.ok) {
+          passInput.setAttribute('aria-invalid', 'true');
+          say(passMsg, "That passcode doesn't match. Check the email and try again.", true);
+          passInput.select();
+          return;
+        }
+        passInput.removeAttribute('aria-invalid');
+        state.code = code;
+        state.courses = res.courses || [];
+        state.questions = res.questions || [];
+        buildForm();
+        show(formStep);
+        courseSel.focus({ preventScroll: true });
+      })
+      .catch(function () {
+        busy(passBtn, false, 'Continue');
+        say(passMsg, "We couldn't reach the form. Check your connection and try again; if it keeps happening, email info@icscanada.edu.", true);
+      });
+  });
+  passInput.addEventListener('input', function () {
+    passInput.removeAttribute('aria-invalid');
+    if (passMsg.classList.contains('is-error')) say(passMsg, '');
+  });
+
+  /* ── Step 2: build the form from what the server sent ── */
+  function buildForm() {
+    while (courseSel.options.length > 1) courseSel.remove(1);
+    state.courses.forEach(function (c) {
+      var o = document.createElement('option');
+      o.value = c.id;
+      o.textContent = c.title + (c.open ? (sent.indexOf(c.id) > -1 ? ' (sent)' : '') : ' (closed)');
+      o.disabled = !c.open;
+      courseSel.appendChild(o);
+    });
+    courseSel.value = '';
+    updateCourse();
+
+    qWrap.innerHTML = '';
+    state.questions.forEach(function (q, i) { qWrap.appendChild(renderQuestion(q, i + 1)); });
+    say(formMsg, '');
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function renderQuestion(q, n) {
+    var isGroup = q.type === 'scale' || q.type === 'choice';
+    var block = el('div', 'ce-block');
+    var box = el(isGroup ? 'fieldset' : 'div', 'ce-q');
+    var title = el(isGroup ? 'legend' : 'label', 'ce-q__title');
+    title.appendChild(el('span', 'ce-q__num', n + '.'));
+    title.appendChild(el('span', null, q.title));
+    var fieldId = 'ceQ_' + q.id;
+    if (!isGroup) title.setAttribute('for', fieldId);
+    box.appendChild(title);
+    if (q.hint) box.appendChild(el('p', 'ce-q__hint', q.hint));
+
+    var body = el('div', 'ce-q__body');
+    if (q.type === 'scale') {
+      var row = el('div', 'ce-scale');
+      for (var v = 1; v <= 5; v++) row.appendChild(pill(q, String(v), v === 1 ? v + ' (' + q.low + ')' : v === 5 ? v + ' (' + q.high + ')' : String(v)));
+      body.appendChild(row);
+      var ends = el('div', 'ce-scale__ends');
+      ends.setAttribute('aria-hidden', 'true');
+      ends.appendChild(el('span', null, q.low));
+      ends.appendChild(el('span', null, q.high));
+      body.appendChild(ends);
+    } else if (q.type === 'choice') {
+      var list = el('div', 'ce-choices');
+      q.options.forEach(function (opt) { list.appendChild(pill(q, opt, opt)); });
+      body.appendChild(list);
+    } else {
+      var f = el(q.type === 'long' ? 'textarea' : 'input', q.type === 'long' ? 'ce-textarea' : 'ce-input');
+      f.id = fieldId; f.name = q.id;
+      if (q.type !== 'long') f.type = 'text';
+      f.maxLength = 5000;
+      body.appendChild(f);
+    }
+    box.appendChild(body);
+    block.appendChild(box);
+    return block;
+  }
+
+  function pill(q, value, ariaLabel) {
+    var lab = el('label', 'ce-pill');
+    var input = el('input');
+    input.type = 'radio'; input.name = q.id; input.value = value;
+    if (ariaLabel !== value) input.setAttribute('aria-label', ariaLabel);
+    lab.appendChild(input);
+    lab.appendChild(el('span', null, value));
+    return lab;
+  }
+
+  function currentCourse() {
+    for (var i = 0; i < state.courses.length; i++) if (state.courses[i].id === courseSel.value) return state.courses[i];
+    return null;
+  }
+
+  function updateCourse() {
+    var c = currentCourse(), info = $('ceCourseInfo');
+    courseSel.removeAttribute('aria-invalid');
+    if (!c) { info.hidden = true; return; }
+    var photo = $('ceCoursePhoto');
+    if (PHOTOS[c.instructor]) { photo.src = PHOTOS[c.instructor]; photo.hidden = false; } else { photo.hidden = true; }
+    $('ceCourseInstructor').textContent = 'Taught by ' + c.instructor;
+    var meta = c.term + ' · ' + fmt(c.firstClass) + ' to ' + fmt(c.lastClass, true);
+    if (c.closesOn) meta += ' · Open until ' + fmt(c.closesOn);
+    if (sent.indexOf(c.id) > -1) meta += " · You've already sent one for this course";
+    $('ceCourseMeta').textContent = meta;
+    info.hidden = false;
+  }
+  courseSel.addEventListener('change', function () {
+    updateCourse();
+    if (formMsg.classList.contains('is-error')) say(formMsg, '');
+  });
+
+  function collect() {
+    var out = {};
+    state.questions.forEach(function (q) {
+      if (q.type === 'scale' || q.type === 'choice') {
+        var sel = form.querySelector('input[name="' + q.id + '"]:checked');
+        if (sel) out[q.id] = sel.value;
+      } else {
+        var f = $('ceQ_' + q.id);
+        if (f && f.value.trim()) out[q.id] = f.value.trim();
+      }
+    });
+    return out;
+  }
+
+  /* ── Submit ── */
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var c = currentCourse();
+    if (!c) {
+      courseSel.setAttribute('aria-invalid', 'true');
+      say(formMsg, 'Choose your course first.', true);
+      courseSel.focus();
+      return;
+    }
+    var answers = collect();
+    if (!Object.keys(answers).length) {
+      say(formMsg, 'Answer at least one question before sending.', true);
+      return;
+    }
+    busy(submitBtn, true, 'Sending');
+    say(formMsg, '');
+    fetch(ENDPOINT, {
+      method: 'POST',
+      body: JSON.stringify({ code: state.code, course: c.id, answers: answers })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        busy(submitBtn, false, 'Send evaluation');
+        if (res.ok) {
+          markSent(c.id);
+          $('ceThanksBody').textContent = 'Your evaluation of ' + c.title + ' has been sent. If you took another course this term, you can evaluate it too.';
+          show(thanksStep);
+          thanksStep.focus({ preventScroll: true });
+          thanksStep.scrollIntoView({ block: 'start', behavior: 'smooth' });
+          return;
+        }
+        if (res.error === 'passcode') {
+          show(lockStep);
+          say(passMsg, 'The passcode has changed. Enter the one from your most recent email.', true);
+          passInput.focus();
+        } else if (res.error === 'closed') {
+          say(formMsg, 'This course has stopped taking evaluations.', true);
+        } else if (res.error === 'empty') {
+          say(formMsg, 'Answer at least one question before sending.', true);
+        } else {
+          say(formMsg, 'Something went wrong. Reload the page and try again.', true);
+        }
+      })
+      .catch(function () {
+        busy(submitBtn, false, 'Send evaluation');
+        say(formMsg, "We couldn't send your evaluation. Check your connection and try again; your answers are still here.", true);
+      });
+  });
+
+  /* ── Another course ── */
+  $('ceAnother').addEventListener('click', function () {
+    buildForm();
+    show(formStep);
+    formStep.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    courseSel.focus({ preventScroll: true });
+  });
+})();
+</script>
+</body>
+</html>
